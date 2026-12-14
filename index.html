@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mango Self Checkout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="kiosk.css">
+</head>
+<body>
+  <header>
+    <div class="brand">mango</div>
+    <div class="sub">Self Checkout</div>
+  </header>
+
+  <!-- 1. Phone number -->
+  <main id="screen-phone" class="screen active">
+    <h1 id="t-welcome"></h1>
+    <p class="lead" id="t-phone-ask"></p>
+    <div id="phone" class="phone-display">(___) ___-____</div>
+    <div class="keypad" id="keypad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" class="muted">Clear</button><button data-k="0">0</button><button data-k="back" class="muted">⌫</button>
+    </div>
+    <button id="btn-phone" class="primary" disabled>Enter</button>
+    <p id="msg-phone" class="msg"></p>
+  </main>
+
+  <!-- 2. Scan items -->
+  <main id="screen-scan" class="screen">
+    <div class="scan-layout">
+      <section class="left">
+        <div class="cust-card" id="cust-card">
+          <div class="cust-name" id="cust-name"></div>
+          <div class="cust-line" id="cust-addr1"></div>
+          <div class="cust-line" id="cust-addr2"></div>
+          <div class="cust-line muted" id="cust-contact"></div>
+        </div>
+        <h2 id="t-scan-ask"></h2>
+        <form id="scan-form" class="scan-form" autocomplete="off">
+          <input id="scan-input" placeholder="Scan a barcode (or type it and press Enter)" autocomplete="off">
+        </form>
+        <p id="msg-scan" class="msg"></p>
+        <button id="btn-cancel" class="secondary">Cancel</button>
+      </section>
+      <section class="right">
+        <div class="cart-head">Your items</div>
+        <div id="cart" class="cart"><div class="empty">No items yet</div></div>
+        <div class="totals">
+          <div><span>Items</span><span id="tot-count">0</span></div>
+          <div><span>Subtotal</span><span id="tot-sub">$0.00</span></div>
+          <div><span>Tax</span><span id="tot-tax">$0.00</span></div>
+          <div class="grand"><span>Total</span><span id="tot-total">$0.00</span></div>
+        </div>
+        <button id="btn-finish" class="primary wide" disabled>Finish &amp; Pay</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- 3. Pay -->
+  <main id="screen-pay" class="screen">
+    <h1 id="t-pay-title"></h1>
+    <div class="pay-total" id="pay-total">$0.00</div>
+    <p class="lead" id="t-pay-ask"></p>
+    <div class="card-icon">💳</div>
+    <p id="msg-pay" class="msg"></p>
+    <button id="btn-back" class="secondary">Back to my items</button>
+  </main>
+
+  <!-- 4. Thank you -->
+  <main id="screen-done" class="screen">
+    <h1 id="t-thanks"></h1>
+    <p class="lead" id="t-thanks-sub"></p>
+  </main>
+
+  <!-- Size / color choice -->
+  <div id="modal-choice" class="modal" hidden>
+    <div class="modal-box">
+      <h2 id="t-choose"></h2>
+      <div id="choices" class="choices"></div>
+      <button id="btn-choice-cancel" class="secondary">Cancel</button>
+    </div>
+  </div>
+
+  <footer><span id="status">Connecting to VRP…</span> <button id="btn-voice" class="voice" title="Voice on/off">🔊</button></footer>
+  <script src="kiosk.js"></script>
+</body>
+</html>
