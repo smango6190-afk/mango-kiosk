@@ -28,6 +28,10 @@ const TEXT = {
   sayPay:       'Your total is {total}. Please pay with your card.',
   payNotReady:  'Card payment is not connected yet. The card machine still needs to be set up on this VRP register.',
 
+  cancelAsk:    'Cancel your order and remove all items?',
+  sayCancelAsk: 'Do you want to cancel your order?',
+  sayCanceled:  'Your order was canceled.',
+
   thanks:       'Thank you!',
   thanksSub:    'Your receipt is printing. Have a great day!',
   sayThanks:    'Thank you for shopping at Mango. Have a great day!',
@@ -109,7 +113,7 @@ $('btn-voice').addEventListener('click', () => {
 
 /* ---------- put wording on screen ---------- */
 [['t-welcome', 'welcome'], ['t-phone-ask', 'phoneAsk'], ['t-scan-ask', 'scanAsk'], ['t-choose', 'choose'],
- ['t-pay-title', 'payTitle'], ['t-pay-ask', 'payAsk'], ['t-thanks', 'thanks'], ['t-thanks-sub', 'thanksSub']]
+ ['t-cancel-ask', 'cancelAsk'], ['t-pay-title', 'payTitle'], ['t-pay-ask', 'payAsk'], ['t-thanks', 'thanks'], ['t-thanks-sub', 'thanksSub']]
   .forEach(([id, k]) => { $(id).textContent = TEXT[k]; });
 
 /* =====================================================================
@@ -314,7 +318,29 @@ setInterval(() => {
   if ($('screen-scan').classList.contains('active') && $('modal-choice').hidden && document.activeElement !== $('scan-input')) $('scan-input').focus();
 }, 600);
 
-$('btn-cancel').addEventListener('click', resetKiosk);
+/* Cancel = VRP's own Clear: removes the items and the customer from the register. */
+$('btn-cancel').addEventListener('click', () => {
+  touch();
+  $('modal-cancel').hidden = false;
+  speak(TEXT.sayCancelAsk);
+});
+$('btn-cancel-no').addEventListener('click', () => { $('modal-cancel').hidden = true; touch(); });
+$('btn-cancel-yes').addEventListener('click', async () => {
+  $('modal-cancel').hidden = true;
+  if (await clearVrpSale()) { resetKiosk(); speak(TEXT.sayCanceled); }
+});
+
+async function clearVrpSale() {
+  try {
+    await api('/sale/clear', {});
+    const after = saleOf((await api('/sale')).data);          // make sure VRP is really empty
+    if (itemLines(after).length || (after && after.customerId)) throw new Error(TEXT.needsWorker);
+    return true;
+  } catch (err) {
+    say('msg-scan', err.message, 'err'); speak(err.message);
+    return false;
+  }
+}
 
 /* =====================================================================
    3. PAY
@@ -338,6 +364,7 @@ function resetKiosk() {
   paintPhone(); renderSale(null);
   say('msg-phone', ''); say('msg-scan', ''); say('msg-pay', '');
   $('modal-choice').hidden = true;
+  $('modal-cancel').hidden = true;
   show('screen-phone');
 }
 let lastTouch = Date.now();
@@ -347,7 +374,12 @@ setInterval(() => {
   const onPhone = $('screen-phone').classList.contains('active');
   const emptyScan = $('screen-scan').classList.contains('active') && !itemLines(sale).length;
   if ((onPhone && digits) || emptyScan) {
-    if (Date.now() - lastTouch > IDLE_SECONDS * 1000) resetKiosk();
+    if (Date.now() - lastTouch > IDLE_SECONDS * 1000) {
+      touch();
+      // A customer left on an empty sale is taken off VRP too.
+      if (emptyScan) clearVrpSale().then((ok) => { if (ok) resetKiosk(); });
+      else resetKiosk();
+    }
   }
 }, 5000);
 
